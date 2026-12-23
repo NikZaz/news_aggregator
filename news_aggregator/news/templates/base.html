@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}Новости{% endblock %} — БИНФ</title>
+  <link rel="icon" href="{% static 'images/6.png' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script defer src="{% static 'js/script.js' %}"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="{% url 'home' %}" aria-label="БИНФ, главная"><i></i>БИНФ</a>
+      <form class="search" role="search" action="{% if saved %}{% url 'saved' %}{% else %}{% url 'home' %}{% endif %}">
+        {% if topic %}<input type="hidden" name="topic" value="{{ topic }}">{% endif %}
+        <button aria-label="Искать"><svg viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.8"/><path d="m15 15 6 6"/></svg></button>
+        <input type="search" name="q" value="{{ q }}" maxlength="100" aria-label="Поиск" placeholder="{% if saved %}Поиск в закладках{% else %}Поиск по новостям{% endif %}">
+      </form>
+      <div class="account">
+        <a class="write" href="{% url 'create_post' %}"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4"/></svg>Предложить новость</a>
+        {% if user.is_authenticated %}
+          <a class="saved" href="{% url 'saved' %}" aria-label="Мои закладки"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></a>
+          <a class="button dark profile" href="{% url 'profile' %}">{{ user.username|truncatechars:18 }}</a>
+        {% else %}<a class="button dark" href="{% url 'login' %}">Войти</a>{% endif %}
+      </div>
+    </div>
+    {% block navigation %}{% endblock %}
+  </header>
+  <main class="wrap">
+    {% for message in messages %}<p class="flash {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer><div class="wrap">
+    <a class="brand mini" href="{% url 'home' %}"><i></i>БИНФ</a>
+    <a href="{% url 'binf_information' %}">Агентство</a>
+    <a href="{% url 'binf_client' %}">Клиентам</a>
+    <a href="{% url 'binf_partnership' %}">Сотрудничество</a>
+    <a href="{% url 'binf_advertisement' %}">Реклама</a>
+  </div></footer>
+</body>
+</html>

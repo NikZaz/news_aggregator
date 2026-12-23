@@ -1,136 +1,36 @@
-{% load static %}
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  <title>Новостной портал|БИНФ</title>
-</head>
-
-<body>
-  <div class="wrapper">
-    <header class="header">
-      <div class="container">
-        <ul class="header-item">
-          <script class="date">
-            var d = new Date();
-            var days = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
-            document.write(days[d.getDay()] + ", " + d.getDate() + " " + getMonthName(d.getMonth()) + " " + d
-              .getFullYear());
-
-            function getMonthName(monthIndex) {
-              var months = ["Января", "Февраля", "Марта", "Апреля", "Мая", "Июня", "Июля", "Августа", "Сентября",
-                "Октября", "Ноября", "Декабря"
-              ];
-              return months[monthIndex];
-            }
-          </script>
-          <a href="{% url 'index' %}" class="logo">
-            <img src="{% static 'images/6.png' %}" alt="logo site" class="logo-img">
-          </a>
-          {% if user.is_authenticated %}
-          <li class="header__menu-registration">
-            <a class="header__menu-login-link-profile" href="{% url 'profile' %}">
-              <img class="header__menu-profile-img" src="{% static 'images/profile_icon.svg' %}" alt="Profile Icon">
-            </a>
-          </li>
-          {% else %}
-          <li class="header__menu-registration">
-            <a class="header__menu-login-link" href="{% url 'registration' %}">Регистрация/</a>
-            <a class="header__menu-login-link" href="{% url 'login' %}">Войти</a>
-          </li>
-          {% endif %}
-        </ul>
-      </div>
-    </header>
-    <section class="navigation">
-      <div class="container">
-        <ul class="nav__menu">
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">Политика</a></li>
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">Спорт</a></li>
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">Экономика</a></li>
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">В мире</a></li>
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">Общество</a></li>
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">Технологии</a></li>
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">Наука</a></li>
-          <li class="nav__menu-item"><a class="nav__menu-link" href="#">Финансы</a></li>
-        </ul>
-      </div>
-    </section>
-    <main class="main">
-      <div class="container">
-        <div class="news__index">
-          <h1 class="title__news-detail">{{ news.title }}</h1>
-          <img class="img__news-detail" src="{{ news.image_url }}" alt="{{ news.title }}">
-          <p class="text__news-detail">{{ news.full_text }}</p>
-          <a class="link__news-detail" href="{{ news.url }}">Ссылка на источник</a>
-          {% if can_delete %}
-          {% if confirm_delete %}
-          <form class="delete__form-news" id="confirmDeleteForm" action="" method="post">
-            {% csrf_token %}
-            <p class="delete__form-news-text-alrm">Вы уверены, что хотите удалить эту новость?</p>
-            <input type="hidden" name="confirm_delete" value="yes">
-            <button class="confirm__delete-button" type="submit">Удалить новость</button>
-          </form>
-          <script>
-            // JavaScript для прокрутки страницы к форме подтверждения удаления
-            document.getElementById("confirmDeleteForm").scrollIntoView();
-          </script>
-          {% else %}
-          <form class="delete__form-news" action="" method="post">
-            {% csrf_token %}
-            <button class="confirm__delete-button" type="submit" name="delete">Удалить новость</button>
-          </form>
-          {% endif %}
-          {% endif %}
-        </div>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="container">
-        <nav class="footer__menu">
-          <ul class="footer__menu-list">
-            <li class="footer__menu-item">
-              <a class="footer__menu-link" href="{% url 'binf_partnership'  %}">СОТРУДНИЧЕСТВО</a>
-            </li>
-          </ul>
-          <ul class="footer__menu-list">
-            <li class="footer__menu-item">
-              <a class="footer__menu-link" href="{% url 'binf_advertisement'  %}">РЕКЛАМА</a>
-            </li>
-          </ul>
-          <ul class="footer__menu-list">
-            <li class="footer__menu-item">
-              <a class="footer__menu-link" href="{% url 'binf_client'  %}">КЛИЕНТАМ</a>
-            </li>
-          </ul>
-          <ul class="footer__menu-list">
-            <li class="footer__menu-item">
-              <a class="footer__menu-link" href="{% url 'binf_information'  %}">АГЕНТСТВО</a>
-            </li>
-          </ul>
-        </nav>
-        <div class="footer__copy">
-          <p class="footer__copy-text">
-            БИНФ - Новости Беларуси, © Авторское право принадлежит БИНФ, 2023г.
-          </p>
-          <p class="footer__copy-text">
-            Гиперссылка на источник обязательна.
-          </p>
-          <p class="footer__copy-text">
-            Мы размещаем материалы рекламно-информационного характера
-          </p>
-        </div>
-      </div>
-    </footer>
-
-    <script src="{% static 'js/script.js' %}" defer></script>
-
-</body>
-
-</html>
+{% extends "base.html" %}
+{% block title %}{{ news.title }}{% endblock %}
+{% block content %}
+<article class="article">
+  <div class="breadcrumbs"><a href="{% url 'home' %}">Все новости</a> / <a href="{% url 'home' %}?topic={{ news.topic }}">{{ news.get_topic_display }}</a></div>
+  <h1>{{ news.title }}</h1>
+  <div class="article-actions">
+    <div class="meta">{{ news.published_date|date:"j E Y, H:i" }}{% if news.source %} · {{ news.source }}{% endif %}</div>
+    {% if user.is_authenticated %}
+      <form action="{% url 'bookmark' news.pk %}" method="post">{% csrf_token %}
+        <button class="button light" name="action" value="{% if bookmarked %}remove{% else %}add{% endif %}">{% if bookmarked %}Убрать из закладок{% else %}В закладки{% endif %}</button>
+      </form>
+    {% else %}
+      <a class="button light" href="{% url 'login' %}?next={{ request.path|urlencode }}">В закладки</a>
+    {% endif %}
+  </div>
+  {% if news.cover %}<img class="article-image" referrerpolicy="no-referrer" src="{{ news.cover }}" alt="">{% endif %}
+  <div class="body-text">
+    {{ news.full_text|linebreaks }}
+    {% if news.source_link %}<a class="button dark" href="{{ news.source_link }}" target="_blank" rel="noopener noreferrer">Читать в источнике ↗</a>{% endif %}
+  </div>
+  {% if can_delete %}
+    <form method="post" class="delete">{% csrf_token %}
+      {% if confirm_delete %}
+        <p>Удалить эту новость из ленты?</p><button class="button danger" name="confirm_delete" value="yes">Да, удалить</button>
+        <a href="{% url 'news_detail' news.pk %}">Отмена</a>
+      {% else %}<button name="delete">Удалить новость</button>{% endif %}
+    </form>
+  {% endif %}
+  {% if related %}
+    <aside class="related"><h2>По теме</h2>
+      {% for item in related %}<a class="story" href="{% url 'news_detail' item.pk %}">{{ item.title }}</a>{% endfor %}
+    </aside>
+  {% endif %}
+</article>
+{% endblock %}

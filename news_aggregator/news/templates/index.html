@@ -1,153 +1,66 @@
-{% load static %}
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link class="img__site" rel="icon" type="image/png" href="{% static 'images/6.png' %}">
-    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <title>Новостной портал|БИНФ</title>
-</head>
-
-<body>
-    <div class="wrapper">
-        <header class="header">
-            <div class="container">                <ul class="header-item">
-                    <script class="date">
-                        var d = new Date();
-                        var days = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
-                        document.write(days[d.getDay()] + ", " + d.getDate() + " " + getMonthName(d.getMonth()) + " " +
-                            d.getFullYear());
-
-                        function getMonthName(monthIndex) {
-                            var months = ["Января", "Февраля", "Марта", "Апреля", "Мая", "Июня", "Июля", "Августа",
-                                "Сентября", "Октября", "Ноября", "Декабря"
-                            ];
-                            return months[monthIndex];
-                        }
-                    </script>
-                    <a href="{% url 'index' %}" class="logo">
-                        <img src="{% static 'images/6.png' %}" alt="logo site" class="logo-img">
-                    </a>
-                    {% if user.is_authenticated %}
-                    {% if user.is_superuser %}
-                    <li class="header__menu-registration">
-                        <a class="header__menu-login-link-profile" href="{% url 'profile_admin' %}">
-                            <img class="header__menu-profile-img" src="{% static 'images/profile_icon.svg' %}"
-                                alt="Profile Icon">
-                        </a>
-                    </li>
-                    {% else %}
-                    <li class="header__menu-registration">
-                        <a class="header__menu-login-link-profile" href="{% url 'profile' %}">
-                            <img class="header__menu-profile-img" src="{% static 'images/profile_icon.svg' %}"
-                                alt="Profile Icon">
-                        </a>
-                    </li>
-                    {% endif %}
-                    {% else %}
-                    <li class="header__menu-registration">
-                        <a class="header__menu-login-link" href="{% url 'registration' %}">Регистрация/</a>
-                        <a class="header__menu-login-link" href="{% url 'login' %}">Войти</a>
-                    </li>
-                    {% endif %}
-                </ul>
-            </div>
-        </header>
-        <section class="navigation">
-            <div class="container">
-                <ul class="nav__menu">
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">Политика</a>
-                    </li>
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">Спорт</a></li>
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">Экономика</a>
-                    </li>
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">В мире</a></li>
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">Общество</a>
-                    </li>
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">Технологии</a></li>
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">Наука</a></li>
-                    <li class="nav__menu-item"><a class="nav__menu-link" href="#">Финансы</a></li>
-                </ul>
-            </div>
-        </section>
-        <main class="main">
-            <div class="container">
-                <div id="news-container">
-                    {% for news_item in news %}
-                    <div class="news-item{% if forloop.counter > 15 %} hidden-news{% endif %}">
-                        <div class="news-item-wrapper">
-                            <h2 class="news-item-title"><a
-                                    href="{% url 'news_detail' news_item.id %}">{{ news_item.title }}</a></h2>
-                            <img src="{{ news_item.image_url }}" alt="{{ news_item.title }}" class="news-item-image">
-                            <p>Опубликовано: {{ news_item.published_date|date:"d F Y, H:i" }}</p>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-                <div id="show-more-container">
-                    {% if news|length > 15 %}
-                    <button class="more_news-button" id="show-more-button">Показать больше новостей</button>
-                    {% endif %}
-                </div>
-            </div>
-        </main>
-        <footer class="footer">
-            <div class="container">
-                <nav class="footer__menu">
-                    <ul class="footer__menu-list">
-                        <li class="footer__menu-item">
-                            <a class="footer__menu-link" href="{% url 'binf_partnership'  %}">СОТРУДНИЧЕСТВО</a>
-                        </li>
-                    </ul>
-                    <ul class="footer__menu-list">
-                        <li class="footer__menu-item">
-                            <a class="footer__menu-link" href="{% url 'binf_advertisement'  %}">РЕКЛАМА</a>
-                        </li>
-                    </ul>
-                    <ul class="footer__menu-list">
-                        <li class="footer__menu-item">
-                            <a class="footer__menu-link" href="{% url 'binf_client'  %}">КЛИЕНТАМ</a>
-                        </li>
-                    </ul>
-                    <ul class="footer__menu-list">
-                        <li class="footer__menu-item">
-                            <a class="footer__menu-link" href="{% url 'binf_information'  %}">АГЕНТСТВО</a>
-                        </li>
-                    </ul>
-                </nav>
-                <div class="footer__copy">
-                    <p class="footer__copy-text">
-                        БИНФ - Новости Беларуси, © Авторское право принадлежит БИНФ, 2023г.
-                    </p>
-                    <p class="footer__copy-text">
-                        Гиперссылка на источник обязательна.
-                    </p>
-                    <p class="footer__copy-text">
-                        Мы размещаем материалы рекламно-информационного характера
-                    </p>
-                </div>
-            </div>
-        </footer>
-        <script src="{% static 'js/script.js' %}" defer></script>
-        <script>
-            document.getElementById('show-more-button').addEventListener('click', function() {
-                var hiddenNews = document.getElementsByClassName('hidden-news');
-                for (var i = 0; i < 5; i++) {
-                    if (hiddenNews[i]) {
-                        hiddenNews[i].classList.remove('hidden-news');
-                    } else {
-                        document.getElementById('show-more-button').style.display = 'none';
-                        break;
-                    }
-                }
-            });
-        </script>
+{% extends 'base.html' %}
+{% block title %}{% if saved %}Закладки{% elif q %}Поиск «{{ q }}»{% else %}Главные новости{% endif %}{% endblock %}
+{% block navigation %}
+<div class="wrap menu">
+  <nav aria-label="Рубрики">
+    <a {% if not topic %}aria-current="page"{% endif %} href="{% url feed_url %}{% if q %}?q={{ q|urlencode }}{% endif %}">Все новости</a>
+    {% for value, label in topics %}
+      <a {% if topic == value %}aria-current="page"{% endif %} href="{% url feed_url %}?topic={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <span class="date">{% now "j E Y" %}</span>
+</div>
+{% endblock %}
+{% block content %}
+  {% if saved or q or topic %}
+    <div class="filter-title">
+      <h1>{% if saved %}Мои закладки{% elif q %}Поиск{% else %}{{ featured.get_topic_display|default:"Новости" }}{% endif %}{% if q %} «{{ q }}»{% endif %} <small>{{ page.paginator.count }}</small></h1>
+      {% if q or topic %}<a href="{% url feed_url %}">Сбросить фильтры</a>{% endif %}
     </div>
-</body>
-
-</html>
+  {% endif %}
+  {% if featured %}
+    <div class="lead{% if not latest %} single{% endif %}">
+      <a class="cover" href="{% url 'news_detail' featured.pk %}">
+        {% if featured.cover %}<img fetchpriority="high" src="{{ featured.cover }}" referrerpolicy="no-referrer" alt="">{% endif %}
+        <div>
+          <div class="meta"><b>{{ featured.get_topic_display }}</b> <time datetime="{{ featured.published_date|date:'c' }}">{{ featured.published_date|date:"j E, H:i" }}</time></div>
+          <h1>{{ featured.title }}</h1>
+          {% if featured.source %}<span>{{ featured.source }}</span>{% endif %}
+        </div>
+      </a>
+      {% if latest %}
+        <aside class="latest">
+          <h2>{% if saved or q %}Ещё материалы{% else %}Лента новостей{% endif %}</h2>
+          {% for article in latest %}
+            <a class="story" href="{% url 'news_detail' article.pk %}">
+              <div class="meta"><time datetime="{{ article.published_date|date:'c' }}">{{ article.published_date|date:"H:i" }}</time>{{ article.get_topic_display }}</div>
+              <h3>{{ article.title }}</h3>
+            </a>
+          {% endfor %}
+        </aside>
+      {% endif %}
+    </div>
+    {% if more %}
+      <div class="more">
+        {% for article in more %}
+          <a href="{% url 'news_detail' article.pk %}">
+            <div class="thumbnail">
+              <span aria-hidden="true">{{ article.get_topic_display }}</span>
+              {% if article.cover %}<img loading="lazy" src="{{ article.cover }}" referrerpolicy="no-referrer" alt="">{% endif %}
+            </div>
+            <div class="meta"><time datetime="{{ article.published_date|date:'c' }}">{{ article.published_date|date:"H:i" }}</time>{{ article.get_topic_display }}</div>
+            <h3>{{ article.title }}</h3>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% include "pagination.html" %}
+  {% else %}
+    <div class="empty">
+      {% if q or topic %}<h2>По этим условиям ничего не найдено</h2><p>Сократите запрос или выберите другую рубрику.</p>
+      {% elif saved %}<h2>Сохраните первую новость</h2><p>Откройте статью и нажмите «В закладки».</p>
+      {% else %}<h2>Лента пока пуста</h2><p>Предложите первую статью. После проверки она появится здесь.</p>{% endif %}
+      <a class="button dark" href="{% if saved or q or topic %}{% url 'home' %}{% else %}{% url 'create_post' %}{% endif %}">{% if saved or q or topic %}Все новости{% else %}Предложить новость{% endif %}</a>
+    </div>
+  {% endif %}
+{% endblock %}
