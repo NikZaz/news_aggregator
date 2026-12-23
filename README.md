@@ -1,147 +1,116 @@
-# news_aggregator
+# БИНФ · новостной портал
 
-<img width="1429" alt="Main" src="https://github.com/NikZaz/news_aggregator/assets/115639869/99647893-63ed-4920-9a62-c1f38ec09098">
-<img width="1432" alt="Main_2" src="https://github.com/NikZaz/news_aggregator/assets/115639869/1e99f909-5ec1-4fdb-ac68-6ae5efdee41c">
-<img width="1430" alt="Registration" src="https://github.com/NikZaz/news_aggregator/assets/115639869/6ab919f2-e6ed-4954-8385-2898a5b92a8d">
-<img width="1428" alt="Login" src="https://github.com/NikZaz/news_aggregator/assets/115639869/065d15c1-17f1-42dd-9ba4-1fd3a6d40a86">
-<img width="1426" alt="Create_post" src="https://github.com/NikZaz/news_aggregator/assets/115639869/b14cb9d0-48aa-4b35-bf6c-9660a88cf50a">
+БИНФ объединяет новости из RSS и материалы читателей. Читатель находит статью по теме и откладывает её в закладки. Автор отправляет текст в редакцию и видит решение в профиле. Редактор проверяет заявку перед публикацией.
 
+**Python 3.12 · Django 5.2 · SQLite / PostgreSQL · Celery · Redis · Docker Compose**
 
+[Демо за несколько минут](#запуск-демо) · [Публикация](#путь-статьи) · [Импорт RSS](#импорт-новостей) · [Тесты](#проверка)
 
-News web application:
-This web application is designed for parsing and displaying a list of articles from the news resources Lenta.ru and RIA.ru.
+![Главная страница БИНФ с подборкой новостей, поиском и рубриками](docs/screenshots/feed.jpg)
 
+Снимки сделаны в работающем приложении. Тексты, имена пользователей и ситуации в демонстрационной подборке вымышлены.
 
+## Чтение
 
-Functionality:
+В ленте восемь рубрик. Поиск проверяет заголовок и текст, понимает кириллицу в любом регистре и сохраняет условия при переходе между страницами. У загруженной новости есть ссылка на первоисточник. В профиле доступны личные закладки.
 
-Parsing news: The application automatically parses news from Lenta.ru and RIA.ru and stores it in the database.
-Article list display: Users can view a list of articles with posters, titles and brief descriptions.
-Full information about the article: When clicking on the article, the user can view full information including text content, pictures and links to the source.
+<table>
+<tr>
+<td width="72%" valign="top">
+<strong>Страница статьи</strong>
+<p>Дата, рубрика и источник находятся рядом с заголовком. Кнопка «В закладки» сохраняет материал в аккаунте.</p>
+<a href="docs/screenshots/article.jpg"><img src="docs/screenshots/article.jpg" alt="Страница статьи об устройстве запуска ракеты"></a>
+</td>
+<td width="28%" valign="top">
+<strong>Лента на телефоне</strong>
+<p>Рубрики можно прокручивать по горизонтали.</p>
+<a href="docs/screenshots/news-mobile.jpg"><img src="docs/screenshots/news-mobile.jpg" alt="Мобильная лента с поиском и рубриками"></a>
+</td>
+</tr>
+</table>
 
-User registration: Users can register with the app to create and publish their own articles.
-Publication Requests: Registered users can submit requests to publish their articles. The application administrator reviews the requests and decides whether to publish.
+## Путь статьи
 
+| Этап | Что происходит |
+| --- | --- |
+| **Автор** | Входит в профиль, выбирает рубрику, добавляет заголовок, текст и при желании HTTPS-ссылку на обложку. |
+| **Редакция** | Видит неопубликованные заявки. Решение принимает суперпользователь. Для отказа нужно указать причину. |
+| **После проверки** | При одобрении статья появляется в ленте, а в профиле автора открывается ссылка на неё. Комментарий к отказу виден автору в профиле. |
 
+| Отправка новости | Проверка редактором |
+| --- | --- |
+| [![Форма с заголовком, рубрикой и текстом](docs/screenshots/submit.jpg)](docs/screenshots/submit.jpg) | [![Очередь проверки с действиями публикации и отказа](docs/screenshots/moderate.jpg)](docs/screenshots/moderate.jpg) |
 
-Technology:
+При одобрении сервер меняет статус заявки и создаёт статью в одной транзакции. Повторная отправка того же решения не создаёт дубликат.
 
-Programming language: Python;
+## Запуск демо
 
-Framework: Django;
+Команды для macOS и Linux выполняются из корня репозитория. Нужен Python 3.12. После установки зависимостей демонстрационная лента работает локально без внешних источников.
 
-Database: PostgreSQL;
-
-Task queue: Celery;
-
-Message broker: Redis;
-
-Front-end: HTML, CSS, JavaScript;
-
-Containerization system: Docker;
-
-
-
-Running the project:
-
-Install - Docker, PostgreSQL, Celery, Redis on your machine.
-
-Clone the project repository.
-
-Navigate to the project directory.
-
-In the terminal, run the following command to start the application:
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+cd news_aggregator
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000
 ```
-docker-compose up --build
+
+Откройте [127.0.0.1:8000](http://127.0.0.1:8000/). Команда `seed_demo` добавляет 11 материалов с локальными фотографиями. Повторный запуск сохраняет существующие записи. Для пустой базы пропустите этот шаг. В Windows для активации окружения используйте `.venv\Scripts\Activate.ps1` в PowerShell.
+
+**Как проверить модерацию**
+
+1. Зарегистрируйтесь и нажмите «Предложить новость». Отправьте текст и откройте «Мои заявки».
+2. В другом терминале активируйте окружение, перейдите в каталог с `manage.py` и выполните `python manage.py createsuperuser`.
+3. В приватном окне войдите под созданной учётной записью. Откройте профиль и раздел «На проверке».
+4. Опубликуйте новость или укажите причину отказа. Обновите профиль автора в первом окне.
+
+## Импорт новостей
+
+Из каталога с `manage.py` запустите один из вариантов.
+
+```bash
+python manage.py import_news --limit 10
+python manage.py import_news --source bbc --limit 5
 ```
-Open a browser and go to http://....:8000 to access the application.
 
+Поддерживаются [РИА Новости](https://ria.ru/export/rss2/archive/index.xml) (`ria`), [Lenta.ru](https://lenta.ru/rss/news) (`lenta`) и [BBC News](https://feeds.bbci.co.uk/russian/rss.xml) (`bbc`). Лимит действует на каждый источник отдельно.
 
+Сервер сохраняет заголовок, дату, ссылку и доступные в RSS анонс и изображение. Некоторые источники передают только заголовок и ссылку. За полным текстом читатель переходит к издателю. Уже известные URL пропускаются. Перед публичным использованием проверьте условия конкретных источников.
 
+### PostgreSQL и фоновое обновление
 
-Project Development:
+В простом локальном режиме используется SQLite. Если база уже существует, сделайте резервную копию и укажите её параметры `POSTGRES_*` **до** выполнения миграций. Настройки считываются из окружения или из `news_aggregator/.env`. Смотрите [пример настроек](news_aggregator/.env.example).
 
-Further development of the project may include the following improvements and additional features:
+Для запуска через Compose подготовьте `.env` рядом с [docker-compose.yml](news_aggregator/docker-compose.yml). Задайте уникальные `SECRET_KEY` и `POSTGRES_PASSWORD`. Для генерации каждого значения отдельно можно выполнить `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Храните их вне Git.
 
-Expansion of the list of supported news resources.
+```bash
+docker compose up --build -d
+docker compose exec web python manage.py seed_demo
+docker compose exec web python manage.py createsuperuser
+```
 
-The ability to comment on articles.
+Compose запускает отдельную базу PostgreSQL на именованном томе, Redis, миграции, веб-сервер, worker и beat. Планировщик ставит задания для трёх источников на 0-й, 5-й и 10-й минутах каждого часа. Для остановки используйте `docker compose down`. Конфигурация предназначена для локальной разработки.
 
-Filtering and search for articles by various criteria.
+### Проверка
 
-Automatic categorization of articles and providing recommendations to the user.
+Из каталога с `manage.py` выполните следующие команды.
 
-Improvement of the interface and design of the application.
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+```
 
-I welcome any contributions to the project and invite you to join in its development and improvement.
+[Тесты](news_aggregator/news/tests.py) охватывают права доступа, поиск, пагинацию, личные закладки, повторную модерацию, откат при ошибке и обработку RSS. Сетевые ответы в тестах подменяются. [Импорт](news_aggregator/news/feeds.py), [формы](news_aggregator/news/forms.py) и [логика публикации](news_aggregator/news/views.py) вынесены в отдельные модули.
 
+### Материалы
 
+Фотографии в демонстрационной ленте используются по [лицензии Unsplash](https://unsplash.com/license). [Источники обложек](docs/credits.md) и [лицензия Golos Text](news_aggregator/news/static/fonts/LICENSE) находятся в репозитории.
 
-На русском:
+<details>
+<summary>English overview</summary>
 
-
-Новостное веб-приложение:
-Это веб-приложение разработано для парсинга и отображения списка статей с новостных ресурсов Lenta.ru и RIA.ru.
-
-
-
-Функциональность:
-
-Парсинг новостей: Приложение автоматически парсит новости с ресурсов Lenta.ru и RIA.ru и сохраняет их в базе данных.
-Отображение списка статей: Пользователи могут просматривать список статей с постерами, заголовками и краткими описаниями.
-Полная информация о статье: При клике на статью, пользователь может просмотреть полную информацию, включая текстовый контент, картинки и ссылки на источник.
-
-Регистрация пользователей: Пользователи могут зарегистрироваться в приложении для создания и публикации своих собственных статей.
-Запросы на публикацию: Зарегистрированные пользователи могут отправлять запросы на публикацию своих статей. Администратор приложения просматривает запросы и принимает решение о публикации.
-
-
-
-Технологии:
-
-Язык программирования: Python;
-
-Фреймворк: Django;
-
-База данных: PostgreSQL;
-
-Очередь задач: Celery;
-
-Брокер сообщений: Redis;
-
-Front-end: HTML, CSS, JavaScript;
-
-Система контейнеризации: Docker;
-
-
-
-Запуск проекта:
-
-Установите - Docker, PostgreSQL, Celery, Redis на свою машину.
-
-Склонируйте репозиторий проекта.
-
-Перейдите в каталог проекта.
-
-В терминале выполните следующую команду для запуска приложения:
-
-docker-compose up --build
-
-Откройте браузер и перейдите по адресу http://....:8000 для доступа к приложению.
-
-
-
-Развитие проекта:
-
-Дальнейшее развитие проекта может включать следующие улучшения и дополнительные функции:
-
-Расширение списка поддерживаемых новостных ресурсов.
-
-Возможность комментирования статей.
-
-Фильтрация и поиск статей по различным критериям.
-
-Автоматическая категоризация статей и предоставление пользователю рекомендаций.
-
-Улучшение интерфейса и дизайна приложения.
-
-Я приветсвую любые вклады в развитие проекта и приглашаем вас присоединиться к его разработке и улучшению.
+BINF is a Django news portal for readers, contributors and editors. Search across eight sections, bookmark stories privately, or submit an article for review. A moderator can publish it once or return feedback to its author. Use the setup commands above to load eleven local demo stories. RSS ingestion runs on demand or on a Celery schedule with Redis and PostgreSQL.
+</details>
