@@ -1,22 +1,8 @@
-# Используем базовый образ Python
-FROM python:3.9
-
-# Установливаем среду
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
-
-# Установите рабочую директорию внутри контейнера
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-
-# Установливаем зависимости проекта
 COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-# Скопируем код проекта в контейнер
+RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-
-# Скопируем файл manage.py в контейнер
-COPY manage.py .
-
-# Запускаем сервер Django
-CMD python manage.py runserver 0.0.0.0:8000
+USER 10001
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000", "--noreload"]
